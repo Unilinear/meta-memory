@@ -1,16 +1,18 @@
 {
   "name": "meta-memory-skill",
-  "version": "1.1.0",
-  "description": "Agent Skill for two-stage brief/full meta-memory in research and coding workflows.",
+  "version": "2.0.0",
+  "description": "An Agent Skill for carrying project decisions and hard-won findings across sessions in plain Markdown.",
+  "license": "MIT",
   "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
   "bin": {
     "meta-memory-install": "./scripts/meta-memory-install.js"
   },
   "files": [
-    "README.md",
-    "LICENSE",
-    "SKILL.md",
-    "skills/",
+    "README.zh-CN.md",
+    "skills/meta-memory/SKILL.md",
     "scripts/meta-memory-install.js"
   ],
   "keywords": [

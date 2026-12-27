@@ -1,76 +1,42 @@
-# **亲爱的Agent，我想给你一个完整的记忆宫殿。**
+# Meta-Memory
 
----
+[English](./README.md)
 
-## 这个SKILL对 Agent 很有用，
-也许对人类也有用 : D
+换一个 Agent 接手，它能读到代码，还知道你为什么这么改吗？
 
-> 安装之后，用户不需要在对话框里特意引用这个 skill。
-Agent 会自己判断什么时候读取记忆、什么时候写入记忆。
+Meta-Memory 是一份[独立的 Skill](./skills/meta-memory/SKILL.md)。它让 Agent 留下下次仍会影响判断、却很难从项目里重新找回的信息。一次决定的原因、一条只在特定条件下成立的例外、一次代价高昂的失败，都值得记住。
 
----
+## 记忆放在哪里
 
-## 记忆结构大概长这样：
+沿用项目指定的记忆目录，默认用项目根目录下的 `.meta-memory/`。第一次有内容值得保存时才建目录。
 
-```text
-<memory-root>/
-├── index.md
-└── units/
-    ├── <动词>-<形容词或修饰语>-<名词>.unit/
-    │   ├── <序号>.<标题>.brief.md
-    │   └── <序号>.<标题>.full.md
-    ├── 读-AI-文章.unit/
-    │   ├── 0.transformer-attention.brief.md
-    │   ├── 0.transformer-attention.full.md
-    │   ├── 1.diffusion-survey.brief.md
-    │   └── 1.diffusion-survey.full.md
-    └── 跑-基线-实验.unit/
-        ├── 0.first-clean-run.brief.md
-        └── 0.first-clean-run.full.md
-```
+一个反复出现的问题用一份 Markdown 笔记回答。开头写当前结论和适用范围，后面留下原因与核实途径。下次按项目里的用词搜索，结论变了就修订原文。你也能直接阅读、修改或带走这些文件。
 
-- `index.md`：记忆索引，方便快速检索。
-- `units/`：按任务或主题组织的记忆单元。
-- `.brief.md`：短摘要，适合快速读取。
-- `.full.md`：完整记录，保留更多上下文、过程和细节。
+换用别的 Agent 时，只要它能读到同一份笔记，就能接着用。宿主自带的记忆由宿主管理。
 
----
+如果不希望 Git 收录这些笔记，在首次暂存前把 `/.meta-memory/` 加到 `.git/info/exclude`。这条规则对已跟踪的文件无效。让 Agent 忘掉一条记录只会修改当前笔记，Git 历史和备份里的副本仍会保留。
 
-## 如何安装
+## 安装
 
-大型平台的插件系统太复杂了。
+把 [SKILL.md](./skills/meta-memory/SKILL.md) 放进宿主技能目录下的 `meta-memory/`，或在本仓库根目录用 Node.js 18 及以上版本执行一条命令。
 
-你可以直接下载 `skills/meta-memory/SKILL.md`，然后把它喂给你的 agent，并告诉它：
+| 使用范围 | 命令 |
+| --- | --- |
+| Codex 和 Pi 共用 | `node scripts/meta-memory-install.js agents` |
+| Claude Code | `node scripts/meta-memory-install.js claude` |
+| 以上全部 | `node scripts/meta-memory-install.js --all` |
+| 指定技能目录 | `node scripts/meta-memory-install.js --path /path/to/project/.agents/skills/meta-memory` |
 
-> “帮我安装这个skill”
+共享位置是 `~/.agents/skills/meta-memory/`，`codex` 和 `pi` 都指向这里。Claude Code 使用 `~/.claude/skills/meta-memory/`。如已从本地用 `npm install -g .` 安装，可把表中的 `node scripts/meta-memory-install.js` 换成 `meta-memory-install`。
 
----
+同一个宿主能同时发现用户目录和项目目录里的副本，通常选一个位置即可。安装或更新后，如果技能列表没变，刷新列表或重启宿主。
 
-## 如果你坚持用 npm
+宿主决定是否自动选用技能。要明确调用它，可以在请求里点名 `meta-memory`。安装器只复制技能。Agent 需要读权限来查阅项目笔记，保存和更正时还需要写权限。
 
-全局安装：
+## 更新
 
-```bash
-npm install -g meta-memory-skill
-```
+相同内容会跳过。已有不同版本时，核对安装位置后在命令末尾加 `--update`。安装器会先把原来的 `SKILL.md` 备份在旁边。
 
-然后把 skill 安装到你的 agent：
+如果旧版只装在 Codex 或 Pi 的专用目录，用 `--path` 指向原技能目录即可原地更新。如果之前用过 1.x 的 `--all`，请先把 `~/.codex/skills/meta-memory/` 和 `~/.pi/agent/skills/meta-memory/` 里的旧副本移到技能目录之外，再执行 `node scripts/meta-memory-install.js --all --update`。否则宿主可能继续选用旧版。
 
-```bash
-meta-memory-install claude   # ~/.claude/skills/meta-memory
-meta-memory-install codex    # ~/.codex/skills/meta-memory
-meta-memory-install pi       # ~/.pi/agent/skills/meta-memory
-meta-memory-install agents   # ~/.agents/skills/meta-memory
-```
-
-安装到所有支持的位置：
-
-```bash
-meta-memory-install --all
-```
-
-安装到自定义路径或项目本地路径：
-
-```bash
-meta-memory-install --path ./.agents/skills/meta-memory
-```
+旧记忆保留在原处。需要延续旧项目时，可以让 Agent 从旧记录中提取仍然有效的决定。安装器不会迁移或删除项目笔记。
